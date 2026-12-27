@@ -421,21 +421,31 @@ app.post("/api/devices/:id/ready", requireAuth, requireRole("tech"), async (req,
   });
 });
 
-// ---------- Real QR Codes ----------
+// ---------- Real QR Codes (deep-link URLs to the device) ----------
+function getBaseUrl(req) {
+  if (process.env.APP_BASE_URL) {
+    return process.env.APP_BASE_URL.replace(/\/+$/, "");
+  }
+  const proto = String(req.headers["x-forwarded-proto"] || req.protocol || "https").split(",")[0].trim();
+  const host = String(req.headers["x-forwarded-host"] || req.get("host") || "sirius-flcx.onrender.com").split(",")[0].trim();
+  return `${proto}://${host}`;
+}
+
 app.get("/api/devices/:id/qr.svg", async (req, res) => {
   try {
     const id = String(req.params.id || "").trim().toUpperCase();
     if (!/^[A-Z0-9-]{3,20}$/.test(id)) {
       return res.status(400).send("Invalid device ID");
     }
-    const svg = await QRCode.toString(id, {
+    const targetUrl = `${getBaseUrl(req)}/?device=${encodeURIComponent(id)}`;
+    const svg = await QRCode.toString(targetUrl, {
       type: "svg",
       errorCorrectionLevel: "M",
       margin: 2,
       color: { dark: "#083b66", light: "#ffffff" }
     });
     res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.setHeader("Cache-Control", "public, max-age=300");
     return res.send(svg);
   } catch (err) {
     console.error("[ReadyBay] QR generation error:", err);

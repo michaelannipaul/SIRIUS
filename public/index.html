@@ -478,6 +478,40 @@
       let cameraStream = null;
       let cameraLoopActive = false;
 
+      const pendingDeviceId = (() => {
+        try {
+          const id = new URLSearchParams(window.location.search).get("device");
+          return id ? id.trim().toUpperCase() : null;
+        } catch { return null; }
+      })();
+
+      function extractDeviceId(rawValue) {
+        const raw = String(rawValue || "").trim();
+        if (!raw) return "";
+        try {
+          if (raw.includes("://") || raw.includes("device=")) {
+            const u = new URL(raw, window.location.origin);
+            const fromParam = u.searchParams.get("device");
+            if (fromParam) return fromParam.trim().toUpperCase();
+          }
+        } catch {}
+        return raw.toUpperCase();
+      }
+
+      function applyPendingDeepLink() {
+        const targetId = state.pendingDeviceId;
+        if (!targetId || !findDevice(targetId)) return;
+        state.pendingDeviceId = null;
+        state.selectedId = targetId;
+        state.screen = state.user.role === "tech" ? "tech-detail" : "detail";
+        state.notice = { tone: "info", title: `Opened ${targetId} from QR tag`, body: "Live status loaded from PostgreSQL." };
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete("device");
+          window.history.replaceState({}, "", cleanUrl.pathname + cleanUrl.search);
+        } catch {}
+      }
+
       const state = {
         authChecked: false,
         user: null,
@@ -486,6 +520,7 @@
         screen: "find",
         filterType: "Infusion pump",
         selectedId: null,
+        pendingDeviceId,
         scan: null, // { mode, phase, deviceId, cameraOn }
         scanError: "",
         confirmMissing: null,
@@ -960,7 +995,7 @@
             try {
               const codes = await detector.detect(video);
               if (codes.length > 0) {
-                const raw = String(codes[0].rawValue || "").trim().toUpperCase();
+                const raw = extractDeviceId(codes[0].rawValue);
                 if (raw === state.scan.deviceId) {
                   stopCamera();
                   await completeScan();
@@ -1024,6 +1059,7 @@
           state.screen = state.user.role === "tech" ? "queue" : "find";
           state.notice = null;
           await loadState();
+          applyPendingDeepLink();
           connectEvents();
         });
       });
@@ -1153,6 +1189,7 @@
           state.user = data.user;
           state.screen = state.user.role === "tech" ? "queue" : "find";
           await loadState();
+          applyPendingDeepLink();
           connectEvents();
         } catch {
           state.user = null;

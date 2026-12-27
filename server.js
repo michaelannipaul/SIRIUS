@@ -1,6 +1,7 @@
 require("dotenv").config();
 const path = require("path");
 const express = require("express");
+const QRCode = require("qrcode");
 const pool = require("./db/pool");
 const {
   verifyPassword,
@@ -418,6 +419,145 @@ app.post("/api/devices/:id/ready", requireAuth, requireRole("tech"), async (req,
     const extra = cleared.rowCount > 0 ? " (nurse request cleared)" : "";
     return { message: `${row.id} is Ready in ${bay}${extra}.` };
   });
+});
+
+// ---------- Real QR Codes ----------
+app.get("/api/devices/:id/qr.svg", async (req, res) => {
+  try {
+    const id = String(req.params.id || "").trim().toUpperCase();
+    if (!/^[A-Z0-9-]{3,20}$/.test(id)) {
+      return res.status(400).send("Invalid device ID");
+    }
+    const svg = await QRCode.toString(id, {
+      type: "svg",
+      errorCorrectionLevel: "M",
+      margin: 2,
+      color: { dark: "#083b66", light: "#ffffff" }
+    });
+    res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    return res.send(svg);
+  } catch (err) {
+    console.error("[ReadyBay] QR generation error:", err);
+    return res.status(500).send("Failed to generate QR code");
+  }
+});
+
+app.get("/qr", async (_req, res) => {
+  try {
+    const result = await pool.query(`SELECT id, type, location FROM devices ORDER BY id ASC`);
+    const cards = result.rows
+      .map(
+        (d) => `
+      <div class="label-card">
+        <div class="label-head">SIRIUS ReadyBay</div>
+        <img class="qr-img" src="/api/devices/${encodeURIComponent(d.id)}/qr.svg" alt="QR code for ${d.id}" />
+        <div class="label-id">${d.id}</div>
+        <div class="label-meta">${d.type}</div>
+        <div class="label-bay">${d.location}</div>
+      </div>`
+      )
+      .join("");
+
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    return res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIRIUS ReadyBay — Printable QR Labels</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #eef2f6;
+      color: #142230;
+    }
+    .topbar {
+      max-width: 960px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.35rem; color: #083b66; }
+    p { margin: 4px 0 0; font-size: 0.9rem; color: #506173; }
+    .actions { display: flex; gap: 8px; }
+    .btn {
+      appearance: none;
+      border: 1.5px solid #0b4f8a;
+      background: #0b4f8a;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-outline { background: #ffffff; color: #0b4f8a; }
+    .grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .label-card {
+      background: #ffffff;
+      border: 2px solid #083b66;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .label-head {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #f27d24;
+      margin-bottom: 8px;
+    }
+    .qr-img {
+      width: 168px;
+      height: 168px;
+      display: block;
+      margin: 0 auto 10px;
+    }
+    .label-id { font-size: 1.25rem; font-weight: 900; color: #083b66; }
+    .label-meta { font-size: 0.85rem; color: #506173; margin-top: 2px; }
+    .label-bay { font-size: 0.78rem; font-weight: 700; color: #158046; margin-top: 4px; }
+    @media print {
+      body { background: #ffffff; padding: 8px; }
+      .topbar { display: none; }
+      .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .label-card { border-width: 1.5px; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>SIRIUS ReadyBay — Equipment QR Labels</h1>
+      <p>Real scannable QR codes. Print these or scan directly off this screen with your phone.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-outline" href="/">Back to app</a>
+      <button class="btn" onclick="window.print()">Print labels</button>
+    </div>
+  </div>
+  <div class="grid">${cards}</div>
+</body>
+</html>`);
+  } catch (err) {
+    console.error("[ReadyBay] QR sheet error:", err);
+    return res.status(500).send("Unable to load QR sheet");
+  }
 });
 
 // SPA fallback

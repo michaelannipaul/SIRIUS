@@ -465,7 +465,7 @@
     <main id="app-main" class="main" aria-live="polite"></main>
 
     <footer class="app-footer">
-      Connected to PostgreSQL API &middot; Real-time updates via SSE
+      PostgreSQL + SSE &middot; <a href="/qr" target="_blank" rel="noopener" style="color:#0b4f8a;font-weight:700;text-decoration:none;">Printable QR labels</a>
     </footer>
   </div>
 
@@ -648,28 +648,7 @@
       }
 
       function renderQrSvg(deviceId) {
-        let seed = 0;
-        for (let i = 0; i < deviceId.length; i++) seed = (seed * 33 + deviceId.charCodeAt(i)) >>> 0;
-        const size = 21;
-        const rects = [];
-        const isF = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
-        const fOn = (r, c) => {
-          const rr = r >= size - 7 ? r - (size - 7) : r;
-          const cc = c >= size - 7 ? c - (size - 7) : c;
-          return rr === 0 || rr === 6 || cc === 0 || cc === 6 || (rr >= 2 && rr <= 4 && cc >= 2 && cc <= 4);
-        };
-        for (let r = 0; r < size; r++) {
-          for (let c = 0; c < size; c++) {
-            let on = false;
-            if (isF(r, c)) on = fOn(r, c);
-            else if (!((r === 7 && c < 8) || (c === 7 && r < 8) || (r === 7 && c >= size - 8) || (c === 7 && r >= size - 8))) {
-              seed = (seed * 1664525 + 1013904223) >>> 0;
-              on = (seed & 1) === 1;
-            }
-            if (on) rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#083b66"/>`);
-          }
-        }
-        return `<svg width="150" height="150" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/>${rects.join("")}</svg>`;
+        return `<img src="/api/devices/${encodeURIComponent(deviceId)}/qr.svg" width="152" height="152" alt="Real QR code for ${esc(deviceId)}" style="display:block;" />`;
       }
 
       function renderHeader() {

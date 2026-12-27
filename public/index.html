@@ -761,7 +761,7 @@
             ${readyCount === 0 && state.filterType !== "All" ? `
               <div class="no-ready-box">
                 <p>No ready ${esc(state.filterType.toLowerCase())} right now.</p>
-                <button type="button" class="btn btn-orange" data-action="REQUEST" data-type="${esc(state.filterType)}"${state.busy ? " disabled" : ""}>${alreadyRequested ? "Request sent to Technician" : "Request one"}</button>
+                <button type="button" class="btn ${alreadyRequested ? "btn-ghost" : "btn-orange"}" data-action="REQUEST" data-type="${esc(state.filterType)}"${alreadyRequested || state.busy ? " disabled" : ""}>${alreadyRequested ? "&#10003; Request sent to Technician" : "Request one"}</button>
               </div>` : ""}
             <div class="list">${filtered.map((d) => renderDeviceCard(d, best && d.id === best.id)).join("")}</div>
           </div>`;
@@ -839,6 +839,7 @@
         const d = findDevice(state.selectedId);
         if (!d) return renderFind();
         const nextReady = getBestChoice(state.devices.filter((x) => x.id !== d.id && x.type === d.type));
+        const alreadyRequested = state.requests.some((r) => r.type === d.type);
         return `
           <div class="screen-enter">
             ${renderNotice()}
@@ -855,7 +856,7 @@
                 </div>` : `
                 <div class="no-ready-box">
                   <p>No other ready ${esc(d.type.toLowerCase())} available.</p>
-                  <button type="button" class="btn btn-orange" data-action="REQUEST" data-type="${esc(d.type)}">Request one</button>
+                  <button type="button" class="btn ${alreadyRequested ? "btn-ghost" : "btn-orange"}" data-action="REQUEST" data-type="${esc(d.type)}"${alreadyRequested || state.busy ? " disabled" : ""}>${alreadyRequested ? "&#10003; Request sent to Technician" : "Request one"}</button>
                 </div>`}
               <button type="button" class="btn btn-ghost" data-action="BACK">Back to Find</button>
             </div>

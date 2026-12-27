@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIRIUS ReadyBay</title>
+  <style>
+    :root {
+      --blue-950: #062a49;
+      --blue-900: #083b66;
+      --blue-800: #0b4f8a;
+      --blue-700: #1162a8;
+      --blue-100: #e7f1fa;
+      --blue-50: #f3f7fc;
+      --orange: #f27d24;
+      --orange-dark: #d96612;
+      --orange-bg: #fff4eb;
+      --bg: #e7edf3;
+      --surface: #ffffff;
+      --border: #d2dbe5;
+      --text: #142230;
+      --muted: #506173;
+
+      --green-bg: #e6f6ed;
+      --green-text: #0f6838;
+      --green-border: #98d8b5;
+      --green-solid: #158046;
+
+      --amber-bg: #fff5e0;
+      --amber-text: #8c4f00;
+      --amber-border: #f0c97a;
+      --amber-solid: #d47f0a;
+
+      --red-bg: #fdeeee;
+      --red-text: #9d1c1c;
+      --red-border: #f0a7a7;
+      --red-solid: #c92f2f;
+
+      --blue-status-bg: #e8f1fd;
+      --blue-status-text: #124b94;
+      --blue-status-border: #a6c7f6;
+      --blue-status-solid: #1c62bd;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow-phone: 0 18px 44px rgba(6, 42, 73, 0.18);
+      --shadow-card: 0 2px 8px rgba(6, 42, 73, 0.05);
+      --t: 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    body { display: flex; justify-content: center; min-height: 100vh; }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: #f5f8fb;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-phone);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 560px) {
+      body { padding: 20px 16px; align-items: flex-start; }
+      .app-shell {
+        min-height: calc(100vh - 40px);
+        max-height: 920px;
+        border-radius: 28px;
+        overflow: hidden;
+        border: 6px solid #16283a;
+      }
+    }
+
+    .app-header {
+      background: linear-gradient(155deg, var(--blue-800) 0%, var(--blue-950) 100%);
+      color: #ffffff;
+      padding: 14px 14px 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title { margin: 0; font-size: 1.08rem; font-weight: 800; line-height: 1.15; }
+    .brand-promise { margin: 2px 0 0; font-size: 0.72rem; color: rgba(255, 255, 255, 0.84); }
+
+    .user-bar {
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+    .live-dot.offline { background: #fbbf24; }
+
+    .logout-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen-enter { display: flex; flex-direction: column; gap: 12px; animation: fadeSlide var(--t) both; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .screen-title { margin: 0; font-size: 1.16rem; font-weight: 800; line-height: 1.2; }
+    .muted { color: var(--muted); font-size: 0.84rem; margin: 0; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.82rem; font-weight: 700; color: #2f4052; }
+    .input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+    .input:focus { outline: none; border-color: var(--blue-700); }
+    .input.upper { text-align: center; text-transform: uppercase; font-weight: 700; }
+
+    .btn-stack { display: flex; flex-direction: column; gap: 9px; }
+    .btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      min-height: 48px;
+      padding: 12px 15px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      transition: background var(--t), opacity var(--t), transform var(--t);
+    }
+    .btn:active:not(:disabled) { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--blue-800); color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-900); }
+    .btn-orange { background: var(--orange); color: #ffffff; }
+    .btn-orange:hover:not(:disabled) { background: var(--orange-dark); }
+    .btn-green { background: var(--green-solid); color: #ffffff; }
+    .btn-amber-outline { background: #fffaf0; color: var(--amber-text); border-color: var(--amber-border); }
+    .btn-ghost { background: #eef2f6; color: var(--text); border-color: var(--border); }
+    .btn-compact { min-height: 42px; padding: 8px 12px; font-size: 0.85rem; }
+
+    .demo-accounts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .demo-chip {
+      appearance: none;
+      border: 1.5px dashed var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .demo-chip span { display: block; font-weight: 500; color: var(--muted); font-size: 0.71rem; margin-top: 2px; }
+    .demo-chip:hover { border-color: var(--blue-700); background: var(--blue-50); }
+
+    .banner {
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1.5px solid var(--border);
+    }
+    .banner-body strong { display: block; font-size: 0.9rem; }
+    .banner-body span { display: block; font-size: 0.82rem; margin-top: 2px; }
+    .banner-success { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+    .banner-info { background: var(--blue-status-bg); color: var(--blue-status-text); border-color: var(--blue-status-border); align-items: center; }
+    .banner-warn { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .banner-danger { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+    .banner-close { appearance: none; border: none; background: transparent; color: inherit; font-size: 1.2rem; cursor: pointer; padding: 0 4px; }
+
+    .ready-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .ready-hero-num { font-size: 2.1rem; font-weight: 900; line-height: 1; color: var(--green-text); }
+    .ready-hero-num.is-zero { color: var(--red-text); }
+
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .filter-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-height: 48px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .filter-btn[aria-pressed="true"] { background: var(--blue-800); border-color: var(--blue-800); color: #ffffff; }
+    .filter-count { font-size: 0.74rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #eef2f6; color: var(--muted); }
+    .filter-btn[aria-pressed="true"] .filter-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
+
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .device-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 13px 12px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-card);
+    }
+    .device-card.is-best { border: 2px solid var(--green-solid); background: linear-gradient(180deg, #f3fcf7 0%, #ffffff 60%); }
+    .device-card.bar-ready { border-left: 5px solid var(--green-solid); }
+    .device-card.bar-inuse { border-left: 5px solid var(--blue-status-solid); }
+    .device-card.bar-clean { border-left: 5px solid var(--amber-solid); }
+    .device-card.bar-cal, .device-card.bar-missing { border-left: 5px solid var(--red-solid); }
+
+    .best-ribbon {
+      display: inline-flex;
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      background: var(--orange);
+      padding: 3px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .device-id { font-size: 1.04rem; font-weight: 800; }
+    .device-type { font-size: 0.82rem; color: var(--muted); }
+    .card-meta { display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; color: #2f4052; }
+    .card-meta-split { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .expired-text { color: var(--red-text); font-weight: 700; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .status-pill svg { width: 13px; height: 13px; }
+    .pill-ready { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+    .pill-inuse { background: var(--blue-status-bg); color: var(--blue-status-text); border-color: var(--blue-status-border); }
+    .pill-clean { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .pill-cal, .pill-missing { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+
+    .trust-card { border-radius: 12px; border: 1.5px solid var(--border); overflow: hidden; }
+    .trust-header { padding: 8px 12px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; background: var(--blue-50); color: var(--blue-900); border-bottom: 1px solid var(--border); }
+    .trust-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #edf1f6; font-size: 0.88rem; }
+    .trust-row:last-child { border-bottom: none; }
+    .trust-left { display: flex; align-items: center; gap: 8px; }
+    .trust-icon { width: 22px; height: 22px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 900; }
+    .trust-ok .trust-icon { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+    .trust-warn .trust-icon { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .trust-bad .trust-icon { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+    .trust-title { font-weight: 700; }
+    .trust-value { font-size: 0.82rem; font-weight: 600; text-align: right; color: var(--muted); }
+    .trust-ok .trust-value { color: var(--green-text); }
+    .trust-warn .trust-value { color: var(--amber-text); }
+    .trust-bad .trust-value { color: var(--red-text); }
+
+    .viewfinder {
+      position: relative;
+      width: 230px;
+      height: 230px;
+      border-radius: 18px;
+      background: #0d1f30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+    .viewfinder video { width: 100%; height: 100%; object-fit: cover; }
+    .corner { position: absolute; width: 24px; height: 24px; border: 4px solid var(--orange); z-index: 3; }
+    .corner.tl { top: 12px; left: 12px; border-right: none; border-bottom: none; border-top-left-radius: 8px; }
+    .corner.tr { top: 12px; right: 12px; border-left: none; border-bottom: none; border-top-right-radius: 8px; }
+    .corner.bl { bottom: 12px; left: 12px; border-right: none; border-top: none; border-bottom-left-radius: 8px; }
+    .corner.br { bottom: 12px; right: 12px; border-left: none; border-top: none; border-bottom-right-radius: 8px; }
+    .qr-card { background: #ffffff; padding: 10px; border-radius: 10px; display: flex; }
+    .scan-beam { position: absolute; left: 20px; right: 20px; height: 3px; background: var(--orange); z-index: 2; animation: beamSweep 1.9s ease-in-out infinite; }
+    @keyframes beamSweep { 0% { top: 24px; } 50% { top: 202px; } 100% { top: 24px; } }
+    .scan-success-overlay { position: absolute; inset: 0; background: rgba(15, 104, 56, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: #ffffff; z-index: 4; }
+    .tick-circle { width: 64px; height: 64px; border-radius: 999px; background: #ffffff; color: var(--green-solid); display: flex; align-items: center; justify-content: center; }
+
+    .checklist { display: flex; flex-direction: column; gap: 9px; }
+    .check-label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--border); background: #f8fafc; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
+    .check-label.is-checked { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+    .check-label input { width: 22px; height: 22px; accent-color: var(--green-solid); }
+
+    .queue-section { display: flex; flex-direction: column; gap: 8px; }
+    .queue-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 4px; border-bottom: 2px solid #dbe3ec; }
+    .queue-title { margin: 0; font-size: 0.92rem; font-weight: 800; color: var(--blue-900); }
+    .queue-count { font-size: 0.76rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--blue-100); color: var(--blue-900); }
+    .request-card { background: var(--orange-bg); border: 1.5px solid #f4b783; border-radius: 12px; padding: 12px 13px; font-size: 0.86rem; color: #7c3500; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .empty-box { background: var(--surface); border: 1px dashed var(--border); border-radius: 12px; padding: 12px; text-align: center; color: var(--muted); font-size: 0.84rem; }
+    .no-ready-box { background: var(--amber-bg); border: 1.5px solid var(--amber-border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; color: var(--amber-text); }
+    .no-ready-box p { margin: 0; font-size: 0.9rem; font-weight: 700; }
+
+    .history-box { border-top: 1px solid #e6ecf2; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .history-title { margin: 0; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+    .history-item { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 0.82rem; padding-left: 10px; border-left: 2px solid #cbd5e1; }
+    .history-time { color: var(--muted); font-size: 0.74rem; white-space: nowrap; }
+
+    .app-footer {
+      background: #edf2f7;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="3" width="7" height="7" rx="1.2" stroke="#ffffff" stroke-width="2"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.2" stroke="#ffffff" stroke-width="2"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.2" stroke="#ffffff" stroke-width="2"/>
+              <rect x="14" y="14" width="3" height="3" fill="#f27d24"/>
+              <rect x="18" y="14" width="3" height="3" fill="#f27d24"/>
+              <rect x="14" y="18" width="3" height="3" fill="#f27d24"/>
+              <rect x="18" y="18" width="3" height="3" fill="#f27d24"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">SIRIUS ReadyBay</h1>
+            <p class="brand-promise">Find a ready device you can trust</p>
+          </div>
+        </div>
+        <span id="live-pill" class="live-pill" style="display:none;"><span id="live-dot" class="live-dot"></span><span id="live-text">Live</span></span>
+      </div>
+      <div id="user-bar" class="user-bar" style="display:none;"></div>
+    </header>
+
+    <main id="app-main" class="main" aria-live="polite"></main>
+
+    <footer class="app-footer">
+      Connected to PostgreSQL API &middot; Real-time updates via SSE
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const TYPES = ["All", "Infusion pump", "Patient monitor", "Wheelchair"];
+      let eventSource = null;
+      let cameraStream = null;
+      let cameraLoopActive = false;
+
+      const state = {
+        authChecked: false,
+        user: null,
+        connected: false,
+        busy: false,
+        screen: "find",
+        filterType: "Infusion pump",
+        selectedId: null,
+        scan: null, // { mode, phase, deviceId, cameraOn }
+        scanError: "",
+        confirmMissing: null,
+        techChecks: { cleaned: false, works: false },
+        notice: null,
+        devices: [],
+        requests: []
+      };
+
+      const mainEl = document.getElementById("app-main");
+      const userBarEl = document.getElementById("user-bar");
+      const livePillEl = document.getElementById("live-pill");
+      const liveDotEl = document.getElementById("live-dot");
+      const liveTextEl = document.getElementById("live-text");
+
+      function esc(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      async function api(path, options) {
+        const res = await fetch(path, {
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          ...options
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || `Request failed (${res.status})`);
+        }
+        return data;
+      }
+
+      function stopCamera() {
+        cameraLoopActive = false;
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((t) => t.stop());
+          cameraStream = null;
+        }
+      }
+
+      function disconnectEvents() {
+        if (eventSource) {
+          eventSource.close();
+          eventSource = null;
+        }
+        state.connected = false;
+      }
+
+      function connectEvents() {
+        disconnectEvents();
+        eventSource = new EventSource("/api/events");
+        eventSource.addEventListener("connected", () => {
+          state.connected = true;
+          renderHeader();
+        });
+        eventSource.addEventListener("state", (e) => {
+          try {
+            const snap = JSON.parse(e.data);
+            state.devices = snap.devices || [];
+            state.requests = snap.requests || [];
+            const d = findDevice(state.selectedId);
+            if (state.screen === "scan" && state.scan && d &&
+                (state.scan.mode === "take" ? !isReady(d) : d.status !== "In use")) {
+              stopCamera();
+              state.scan = null;
+              state.screen = "find";
+              state.notice = { tone: "warn", title: d.id + " updated", body: "Changed by another user." };
+            }
+            if (d && d.status !== "Ready" && state.confirmMissing === d.id) {
+              state.confirmMissing = null;
+            }
+            render();
+          } catch {}
+        });
+        eventSource.onerror = () => {
+          state.connected = false;
+          renderHeader();
+        };
+      }
+
+      function findDevice(id) { return state.devices.find((d) => d.id === id) || null; }
+      function isReady(d) { return d.status === "Ready" && !d.calibrationExpired; }
+      function distanceFromNurse(d) { return !d.floor ? 99 : Math.abs(d.floor - 1); }
+
+      function getBestChoice(list) {
+        const ready = list.filter(isReady);
+        if (!ready.length) return null;
+        return ready.slice().sort((a, b) => distanceFromNurse(a) - distanceFromNurse(b) || a.id.localeCompare(b.id))[0];
+      }
+
+      function getQueues() {
+        return {
+          missing: state.devices.filter((d) => d.status === "Not found"),
+          toClean: state.devices.filter((d) => d.status === "To be cleaned"),
+          calDue: state.devices.filter((d) => d.status === "Calibration due" || (d.calibrationExpired && d.status !== "Not found" && d.status !== "To be cleaned")),
+          requests: state.requests
+        };
+      }
+
+      function statusIcon(status) {
+        if (status === "Ready") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>';
+        if (status === "In use") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
+        if (status === "To be cleaned") return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>';
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>';
+      }
+
+      function statusMeta(status) {
+        if (status === "Ready") return { pill: "pill-ready", bar: "bar-ready" };
+        if (status === "In use") return { pill: "pill-inuse", bar: "bar-inuse" };
+        if (status === "To be cleaned") return { pill: "pill-clean", bar: "bar-clean" };
+        if (status === "Not found") return { pill: "pill-missing", bar: "bar-missing" };
+        return { pill: "pill-cal", bar: "bar-cal" };
+      }
+
+      function renderPill(status) {
+        const m = statusMeta(status);
+        return `<span class="status-pill ${m.pill}">${statusIcon(status)}<span>${esc(status)}</span></span>`;
+      }
+
+      function renderNotice() {
+        if (!state.notice) return "";
+        const cls = state.notice.tone === "success" ? "banner-success" :
+                    state.notice.tone === "warn" ? "banner-warn" :
+                    state.notice.tone === "danger" ? "banner-danger" : "banner-info";
+        return `<div class="banner ${cls}" role="status"><div class="banner-body"><strong>${esc(state.notice.title)}</strong>${state.notice.body ? `<span>${esc(state.notice.body)}</span>` : ""}</div><button class="banner-close" data-action="DISMISS">&times;</button></div>`;
+      }
+
+      function renderDeviceCard(d, isBest) {
+        const m = statusMeta(d.status);
+        return `
+          <button type="button" class="device-card ${m.bar}${isBest ? " is-best" : ""}" data-action="OPEN_DETAIL" data-id="${esc(d.id)}">
+            ${isBest ? '<span class="best-ribbon">&#9733; Best choice &middot; nearest ready</span>' : ""}
+            <div class="card-top">
+              <div><div class="device-id">${esc(d.id)}</div><div class="device-type">${esc(d.type)}</div></div>
+              ${renderPill(d.status)}
+            </div>
+            <div class="card-meta">
+              <div><strong>${esc(d.location)}</strong></div>
+              <div class="card-meta-split">
+                <span>Cleaned: ${esc(d.cleaned)}</span>
+                <span class="${d.calibrationExpired ? "expired-text" : ""}">Cal: ${esc(d.calibration)}</span>
+              </div>
+            </div>
+          </button>`;
+      }
+
+      function renderHistory(d) {
+        return `
+          <div class="history-box">
+            <h3 class="history-title">Action history (PostgreSQL audit log)</h3>
+            <ul class="history-list">
+              ${(d.history || []).map((h) => `<li class="history-item"><span>${esc(h.action)}</span><span class="history-time">${esc(h.time)}</span></li>`).join("")}
+            </ul>
+          </div>`;
+      }
+
+      function renderQrSvg(deviceId) {
+        let seed = 0;
+        for (let i = 0; i < deviceId.length; i++) seed = (seed * 33 + deviceId.charCodeAt(i)) >>> 0;
+        const size = 21;
+        const rects = [];
+        const isF = (r, c) => (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+        const fOn = (r, c) => {
+          const rr = r >= size - 7 ? r - (size - 7) : r;
+          const cc = c >= size - 7 ? c - (size - 7) : c;
+          return rr === 0 || rr === 6 || cc === 0 || cc === 6 || (rr >= 2 && rr <= 4 && cc >= 2 && cc <= 4);
+        };
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            let on = false;
+            if (isF(r, c)) on = fOn(r, c);
+            else if (!((r === 7 && c < 8) || (c === 7 && r < 8) || (r === 7 && c >= size - 8) || (c === 7 && r >= size - 8))) {
+              seed = (seed * 1664525 + 1013904223) >>> 0;
+              on = (seed & 1) === 1;
+            }
+            if (on) rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#083b66"/>`);
+          }
+        }
+        return `<svg width="150" height="150" viewBox="0 0 21 21" shape-rendering="crispEdges"><rect width="21" height="21" fill="#fff"/>${rects.join("")}</svg>`;
+      }
+
+      function renderHeader() {
+        if (!state.user) {
+          userBarEl.style.display = "none";
+          livePillEl.style.display = "none";
+          return;
+        }
+        livePillEl.style.display = "inline-flex";
+        liveDotEl.className = "live-dot" + (state.connected ? "" : " offline");
+        liveTextEl.textContent = state.connected ? "Live" : "Syncing";
+        userBarEl.style.display = "flex";
+        userBarEl.innerHTML = `
+          <div><strong>${esc(state.user.name)}</strong> &middot; ${esc(state.user.role === "tech" ? "Biomedical Tech" : "Nurse")} (${esc(state.user.department)})</div>
+          <button type="button" class="logout-btn" data-action="LOGOUT">Sign out</button>`;
+      }
+
+      function renderLogin() {
+        return `
+          <div class="screen-enter">
+            ${renderNotice()}
+            <div class="panel">
+              <h2 class="screen-title">Staff sign in</h2>
+              <p class="muted">Sign in with your hospital account to view live ready bays.</p>
+              <form id="login-form" class="btn-stack">
+                <div class="field">
+                  <label for="login-email">Email</label>
+                  <input id="login-email" class="input" type="email" required placeholder="priya@sirius.hospital" autocomplete="username" />
+                </div>
+                <div class="field">
+                  <label for="login-password">Password</label>
+                  <input id="login-password" class="input" type="password" required placeholder="Enter password" autocomplete="current-password" />
+                </div>
+                <button type="submit" class="btn btn-primary"${state.busy ? " disabled" : ""}>${state.busy ? "Signing in..." : "Sign in"}</button>
+              </form>
+              <div class="history-box">
+                <h3 class="history-title">Seeded demo accounts</h3>
+                <div class="demo-accounts">
+                  <button type="button" class="demo-chip" data-action="FILL_LOGIN" data-email="priya@sirius.hospital" data-pass="nurse123">
+                    Nurse (Priya)<span>priya@sirius.hospital</span>
+                  </button>
+                  <button type="button" class="demo-chip" data-action="FILL_LOGIN" data-email="tech@sirius.hospital" data-pass="tech123">
+                    Technician<span>tech@sirius.hospital</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderFind() {
+        const borrowed = state.devices.filter((d) => d.status === "In use" && d.heldByUserId === state.user.id);
+        const borrowedHtml = borrowed.map((d) => `
+          <div class="banner banner-info">
+            <div class="banner-body"><strong>You have ${esc(d.id)}</strong><span>${esc(d.type)} &middot; checked out</span></div>
+            <button type="button" class="btn btn-primary btn-compact" data-action="START_SCAN" data-mode="return" data-id="${esc(d.id)}">Return</button>
+          </div>`).join("");
+
+        const filtered = state.filterType === "All" ? state.devices.slice() : state.devices.filter((d) => d.type === state.filterType);
+        const best = getBestChoice(filtered);
+        const order = { Ready: 0, "In use": 1, "To be cleaned": 2, "Calibration due": 3, "Not found": 4 };
+        filtered.sort((a, b) => {
+          if (best && a.id === best.id) return -1;
+          if (best && b.id === best.id) return 1;
+          const ar = isReady(a) ? 0 : 1, br = isReady(b) ? 0 : 1;
+          if (ar !== br) return ar - br;
+          return (order[a.status] ?? 9) - (order[b.status] ?? 9) || distanceFromNurse(a) - distanceFromNurse(b);
+        });
+        const readyCount = filtered.filter(isReady).length;
+        const alreadyRequested = state.requests.some((r) => r.type === state.filterType);
+
+        return `
+          <div class="screen-enter">
+            ${borrowedHtml}
+            ${renderNotice()}
+            <div class="ready-hero">
+              <div>
+                <div style="font-size:0.92rem;font-weight:700;">${state.filterType === "All" ? "Ready now" : esc(state.filterType) + " ready now"}</div>
+                <div class="muted">${best ? "Best choice: " + esc(best.id) + " (" + esc(best.location) + ")" : "Request one from Biomedical"}</div>
+              </div>
+              <div class="ready-hero-num${readyCount === 0 ? " is-zero" : ""}">${readyCount}</div>
+            </div>
+            <div class="filter-grid">
+              ${TYPES.map((t) => {
+                const cnt = (t === "All" ? state.devices : state.devices.filter((d) => d.type === t)).filter(isReady).length;
+                return `<button type="button" class="filter-btn" data-action="FILTER" data-type="${esc(t)}" aria-pressed="${state.filterType === t}"><span>${esc(t)}</span><span class="filter-count">${cnt}</span></button>`;
+              }).join("")}
+            </div>
+            ${readyCount === 0 && state.filterType !== "All" ? `
+              <div class="no-ready-box">
+                <p>No ready ${esc(state.filterType.toLowerCase())} right now.</p>
+                <button type="button" class="btn btn-orange" data-action="REQUEST" data-type="${esc(state.filterType)}"${state.busy ? " disabled" : ""}>${alreadyRequested ? "Request sent to Technician" : "Request one"}</button>
+              </div>` : ""}
+            <div class="list">${filtered.map((d) => renderDeviceCard(d, best && d.id === best.id)).join("")}</div>
+          </div>`;
+      }
+
+      function renderDetail() {
+        const d = findDevice(state.selectedId);
+        if (!d) return renderFind();
+        const cleanedOk = d.cleaned !== "Not yet" && d.status !== "To be cleaned";
+        const calOk = !d.calibrationExpired;
+        const inBayOk = d.status === "Ready";
+        const mine = d.status === "In use" && d.heldByUserId === state.user.id;
+        const row = (cls, ic, lbl, val) => `<div class="trust-row ${cls}"><div class="trust-left"><span class="trust-icon">${ic}</span><span class="trust-title">${lbl}</span></div><span class="trust-value">${esc(val)}</span></div>`;
+
+        return `
+          <div class="screen-enter">
+            ${renderNotice()}
+            <div class="panel">
+              <div class="card-top">
+                <div><h2 class="screen-title">${esc(d.id)}</h2><div class="device-type">${esc(d.type)}</div></div>
+                ${renderPill(d.status)}
+              </div>
+              <div class="trust-card">
+                <div class="trust-header">ReadyBay Trust Check</div>
+                ${row(cleanedOk ? "trust-ok" : "trust-warn", cleanedOk ? "&#10003;" : "!", "Cleaned", d.cleaned)}
+                ${row(calOk ? "trust-ok" : "trust-bad", calOk ? "&#10003;" : "&times;", "Calibrated", d.calibration)}
+                ${row(inBayOk ? "trust-ok" : "trust-bad", inBayOk ? "&#10003;" : "!", "In bay", d.location)}
+              </div>
+              <div class="btn-stack">
+                ${mine
+                  ? `<button type="button" class="btn btn-primary" data-action="START_SCAN" data-mode="return" data-id="${esc(d.id)}">Scan to return</button>`
+                  : `<button type="button" class="btn btn-primary" data-action="START_SCAN" data-mode="take" data-id="${esc(d.id)}"${isReady(d) ? "" : " disabled"}>Scan to take</button>`}
+                ${d.status === "Ready"
+                  ? `<button type="button" class="btn btn-amber-outline" data-action="REPORT_MISSING" data-id="${esc(d.id)}">${state.confirmMissing === d.id ? "Tap again to confirm missing" : "Not in bay"}</button>`
+                  : ""}
+                <button type="button" class="btn btn-ghost" data-action="BACK">Back</button>
+              </div>
+              ${renderHistory(d)}
+            </div>
+          </div>`;
+      }
+
+      function renderScan() {
+        const sc = state.scan;
+        const d = sc ? findDevice(sc.deviceId) : null;
+        if (!d) return renderFind();
+        const isSuccess = sc.phase === "success";
+        const canCamera = typeof navigator !== "undefined" && navigator.mediaDevices && "BarcodeDetector" in window;
+
+        return `
+          <div class="screen-enter">
+            <div class="panel" style="align-items:center; text-align:center;">
+              <h2 class="screen-title">${sc.mode === "return" ? "Scan to return " : "Scan to take "}${esc(d.id)}</h2>
+              <p class="muted">${sc.mode === "return" ? "Scan QR before placing in Soiled utility room." : `Scan QR on ${esc(d.id)} in ${esc(d.location)}.`}</p>
+              <div class="viewfinder">
+                <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+                ${sc.cameraOn ? `<video id="qr-video" autoplay playsinline muted></video>` : `<div class="qr-card">${renderQrSvg(d.id)}</div>`}
+                ${isSuccess ? `<div class="scan-success-overlay"><div class="tick-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg></div><strong>Verified</strong></div>` : `<div class="scan-beam"></div>`}
+              </div>
+              <div class="btn-stack" style="width:100%;">
+                ${canCamera && !sc.cameraOn && !isSuccess ? `<button type="button" class="btn btn-primary" data-action="OPEN_CAMERA">Use device camera</button>` : ""}
+                <button type="button" class="btn btn-orange" data-action="COMPLETE_SCAN"${isSuccess || state.busy ? " disabled" : ""}>${isSuccess ? "Saving..." : "Simulate scan"}</button>
+                ${!isSuccess ? `
+                  <label for="typed-id" class="muted">Label damaged? Type the device ID</label>
+                  <input id="typed-id" class="input upper" autocomplete="off" placeholder="Example: ${esc(d.id)}" />
+                  ${state.scanError ? `<div role="alert" class="expired-text">${esc(state.scanError)}</div>` : ""}
+                  <button type="button" class="btn btn-ghost" data-action="TYPE_ID">Confirm ID</button>` : ""}
+                <button type="button" class="btn btn-ghost" data-action="BACK"${isSuccess ? " disabled" : ""}>Cancel</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function renderNotFound() {
+        const d = findDevice(state.selectedId);
+        if (!d) return renderFind();
+        const nextReady = getBestChoice(state.devices.filter((x) => x.id !== d.id && x.type === d.type));
+        return `
+          <div class="screen-enter">
+            ${renderNotice()}
+            <div class="panel">
+              <div class="card-top">
+                <div><h2 class="screen-title">Marked Not found</h2><div class="device-type">${esc(d.id)} &middot; ${esc(d.type)}</div></div>
+                ${renderPill(d.status)}
+              </div>
+              <p class="muted">Alert sent live to Biomedical's <strong>Missing</strong> queue.</p>
+              ${nextReady ? `
+                <div class="panel" style="background:var(--green-bg); border-color:var(--green-border);">
+                  <div style="color:var(--green-text);"><strong>Next ready ${esc(d.type.toLowerCase())}</strong><div style="font-size:0.86rem;">${esc(nextReady.id)} &middot; ${esc(nextReady.location)}</div></div>
+                  <button type="button" class="btn btn-green" data-action="OPEN_DETAIL" data-id="${esc(nextReady.id)}">Use ${esc(nextReady.id)} now</button>
+                </div>` : `
+                <div class="no-ready-box">
+                  <p>No other ready ${esc(d.type.toLowerCase())} available.</p>
+                  <button type="button" class="btn btn-orange" data-action="REQUEST" data-type="${esc(d.type)}">Request one</button>
+                </div>`}
+              <button type="button" class="btn btn-ghost" data-action="BACK">Back to Find</button>
+            </div>
+          </div>`;
+      }
+
+      function renderQueue() {
+        const q = getQueues();
+        const section = (title, items, empty) => `
+          <section class="queue-section">
+            <div class="queue-head"><h3 class="queue-title">${title}</h3><span class="queue-count">${items.length}</span></div>
+            ${items.length ? `<div class="list">${items.map((d) => renderDeviceCard(d, false)).join("")}</div>` : `<div class="empty-box">${empty}</div>`}
+          </section>`;
+        return `
+          <div class="screen-enter">
+            ${renderNotice()}
+            ${q.requests.length ? `
+              <section class="queue-section">
+                <div class="queue-head"><h3 class="queue-title">Requests</h3><span class="queue-count">${q.requests.length}</span></div>
+                <div class="list">${q.requests.map((r) => `<div class="request-card"><div><strong>${esc(r.type)}</strong><div style="font-size:0.78rem;">Requested by ${esc(r.requestedBy)}</div></div><span style="font-size:0.76rem;font-weight:700;">${esc(r.time)}</span></div>`).join("")}</div>
+              </section>` : ""}
+            ${section("Missing", q.missing, "No missing devices.")}
+            ${section("To clean", q.toClean, "No devices waiting to be cleaned.")}
+            ${section("Calibration due", q.calDue, "All calibrations are valid.")}
+          </div>`;
+      }
+
+      function renderTechDetail() {
+        const d = findDevice(state.selectedId);
+        if (!d) return renderQueue();
+        const isMissing = d.status === "Not found";
+        const canReady = state.techChecks.cleaned && state.techChecks.works && !d.calibrationExpired;
+        const bay = d.type === "Wheelchair" ? "Floor 1 ready bay" : "Floor 2 ready bay";
+
+        return `
+          <div class="screen-enter">
+            ${renderNotice()}
+            <div class="panel">
+              <div class="card-top">
+                <div><h2 class="screen-title">${esc(d.id)}</h2><div class="device-type">${esc(d.type)}</div></div>
+                ${renderPill(d.status)}
+              </div>
+              <div class="trust-card">
+                <div class="trust-row"><span class="trust-title">Location</span><span class="trust-value" style="color:var(--text);">${esc(d.location)}</span></div>
+                <div class="trust-row"><span class="trust-title">Cleaned</span><span class="trust-value" style="color:var(--text);">${esc(d.cleaned)}</span></div>
+                <div class="trust-row"><span class="trust-title">Calibration</span><span class="trust-value" style="color:${d.calibrationExpired ? "var(--red-text)" : "var(--green-text)"};">${esc(d.calibration)}</span></div>
+              </div>
+              ${isMissing ? `
+                <div class="banner banner-warn"><div class="banner-body"><strong>Missing report</strong><span>Last expected: ${esc(d.lastExpectedLocation)}</span></div></div>
+                <div class="btn-stack">
+                  <button type="button" class="btn btn-primary" data-action="MARK_FOUND" data-id="${esc(d.id)}"${state.busy ? " disabled" : ""}>Found it: send to clean</button>
+                  <button type="button" class="btn btn-ghost" data-action="BACK">Back to queue</button>
+                </div>` : `
+                ${d.calibrationExpired ? `
+                  <div class="banner banner-danger"><div class="banner-body"><strong>Calibration expired</strong><span>Record a new calibration before marking ready.</span></div></div>
+                  <button type="button" class="btn btn-orange" data-action="CALIBRATE" data-id="${esc(d.id)}"${state.busy ? " disabled" : ""}>Record new calibration</button>` : ""}
+                <div class="checklist">
+                  <label class="check-label${state.techChecks.cleaned ? " is-checked" : ""}"><input type="checkbox" data-check="cleaned"${state.techChecks.cleaned ? " checked" : ""}/><span>Cleaned and disinfected</span></label>
+                  <label class="check-label${state.techChecks.works ? " is-checked" : ""}"><input type="checkbox" data-check="works"${state.techChecks.works ? " checked" : ""}/><span>Works and calibration is valid</span></label>
+                </div>
+                <p class="muted">Ready bay destination: <strong>${bay}</strong></p>
+                <div class="btn-stack">
+                  <button type="button" class="btn btn-green" data-action="MARK_READY" data-id="${esc(d.id)}"${canReady && !state.busy ? "" : " disabled"}>Mark ready</button>
+                  <button type="button" class="btn btn-ghost" data-action="BACK">Back to queue</button>
+                </div>`}
+              ${renderHistory(d)}
+            </div>
+          </div>`;
+      }
+
+      function render() {
+        renderHeader();
+        if (!state.authChecked) {
+          mainEl.innerHTML = `<div class="panel"><p class="muted" style="text-align:center;">Connecting to SIRIUS ReadyBay...</p></div>`;
+          return;
+        }
+        if (!state.user) {
+          mainEl.innerHTML = renderLogin();
+          return;
+        }
+        if (state.user.role === "tech") {
+          mainEl.innerHTML = state.screen === "tech-detail" ? renderTechDetail() : renderQueue();
+        } else {
+          if (state.screen === "detail") mainEl.innerHTML = renderDetail();
+          else if (state.screen === "scan") mainEl.innerHTML = renderScan();
+          else if (state.screen === "notfound") mainEl.innerHTML = renderNotFound();
+          else mainEl.innerHTML = renderFind();
+        }
+      }
+
+      async function loadState() {
+        const snap = await api("/api/state");
+        state.devices = snap.devices || [];
+        state.requests = snap.requests || [];
+      }
+
+      async function runAction(fn) {
+        if (state.busy) return;
+        state.busy = true;
+        render();
+        try {
+          await fn();
+        } catch (err) {
+          state.notice = { tone: "danger", title: "Action failed", body: err.message };
+        } finally {
+          state.busy = false;
+          render();
+        }
+      }
+
+      async function startRealCamera() {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          state.scan.cameraOn = true;
+          render();
+          const video = document.getElementById("qr-video");
+          if (video) video.srcObject = cameraStream;
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          cameraLoopActive = true;
+          const loop = async () => {
+            if (!cameraLoopActive || !state.scan || state.scan.phase !== "ready") return;
+            try {
+              const codes = await detector.detect(video);
+              if (codes.length > 0) {
+                const raw = String(codes[0].rawValue || "").trim().toUpperCase();
+                if (raw === state.scan.deviceId) {
+                  stopCamera();
+                  await completeScan();
+                  return;
+                } else {
+                  state.scanError = `Scanned ${raw}, expected ${state.scan.deviceId}.`;
+                  render();
+                }
+              }
+            } catch {}
+            requestAnimationFrame(loop);
+          };
+          requestAnimationFrame(loop);
+        } catch (err) {
+          state.scanError = "Camera unavailable. Use Simulate scan or type the ID.";
+          render();
+        }
+      }
+
+      async function completeScan() {
+        if (!state.scan || state.scan.phase !== "ready") return;
+        const { mode, deviceId } = state.scan;
+        state.scan.phase = "success";
+        stopCamera();
+        render();
+        await runAction(async () => {
+          const data = await api(`/api/devices/${encodeURIComponent(deviceId)}/${mode}`, { method: "POST" });
+          state.devices = data.devices;
+          state.requests = data.requests;
+          state.scan = null;
+          state.screen = "find";
+          state.notice = { tone: mode === "take" ? "success" : "info", title: mode === "take" ? `You have ${deviceId}` : `Returned ${deviceId}`, body: data.message };
+        });
+      }
+
+      // Event listeners
+      userBarEl.addEventListener("click", async (e) => {
+        if (!e.target.closest('[data-action="LOGOUT"]')) return;
+        stopCamera();
+        disconnectEvents();
+        await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+        state.user = null;
+        state.devices = [];
+        state.requests = [];
+        state.notice = null;
+        state.screen = "find";
+        render();
+      });
+
+      mainEl.addEventListener("submit", async (e) => {
+        if (e.target.id !== "login-form") return;
+        e.preventDefault();
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        await runAction(async () => {
+          const data = await api("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ email, password })
+          });
+          state.user = data.user;
+          state.screen = state.user.role === "tech" ? "queue" : "find";
+          state.notice = null;
+          await loadState();
+          connectEvents();
+        });
+      });
+
+      mainEl.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn || btn.disabled) return;
+        const action = btn.getAttribute("data-action");
+        const id = btn.getAttribute("data-id");
+        const type = btn.getAttribute("data-type");
+        const mode = btn.getAttribute("data-mode");
+
+        if (action === "FILL_LOGIN") {
+          document.getElementById("login-email").value = btn.getAttribute("data-email");
+          document.getElementById("login-password").value = btn.getAttribute("data-pass");
+          return;
+        }
+        if (action === "DISMISS") { state.notice = null; render(); return; }
+        if (action === "FILTER") { state.filterType = type; render(); return; }
+        if (action === "OPEN_DETAIL") {
+          state.selectedId = id;
+          state.notice = null;
+          state.confirmMissing = null;
+          state.techChecks = { cleaned: false, works: false };
+          state.screen = state.user.role === "tech" ? "tech-detail" : "detail";
+          render();
+          return;
+        }
+        if (action === "BACK") {
+          stopCamera();
+          state.scan = null;
+          state.scanError = "";
+          state.confirmMissing = null;
+          state.techChecks = { cleaned: false, works: false };
+          state.screen = state.user.role === "tech" ? "queue" : "find";
+          render();
+          return;
+        }
+        if (action === "START_SCAN") {
+          state.selectedId = id;
+          state.scan = { mode, phase: "ready", deviceId: id, cameraOn: false };
+          state.scanError = "";
+          state.notice = null;
+          state.screen = "scan";
+          render();
+          return;
+        }
+        if (action === "OPEN_CAMERA") { await startRealCamera(); return; }
+        if (action === "COMPLETE_SCAN") { await completeScan(); return; }
+        if (action === "TYPE_ID") {
+          const val = String((document.getElementById("typed-id") || {}).value || "").trim().toUpperCase();
+          if (!state.scan || val !== state.scan.deviceId) {
+            state.scanError = `That ID does not match ${state.scan?.deviceId || ""}. Check the label.`;
+            render();
+            return;
+          }
+          state.scanError = "";
+          await completeScan();
+          return;
+        }
+        if (action === "REPORT_MISSING") {
+          if (state.confirmMissing !== id) { state.confirmMissing = id; render(); return; }
+          state.confirmMissing = null;
+          await runAction(async () => {
+            const data = await api(`/api/devices/${encodeURIComponent(id)}/missing`, { method: "POST" });
+            state.devices = data.devices;
+            state.requests = data.requests;
+            state.screen = "notfound";
+            state.notice = null;
+          });
+          return;
+        }
+        if (action === "REQUEST") {
+          await runAction(async () => {
+            const data = await api("/api/requests", { method: "POST", body: JSON.stringify({ type }) });
+            state.devices = data.devices;
+            state.requests = data.requests;
+            state.notice = { tone: "success", title: `Requested ${type}`, body: data.message };
+          });
+          return;
+        }
+        if (action === "MARK_FOUND") {
+          await runAction(async () => {
+            const data = await api(`/api/devices/${encodeURIComponent(id)}/found`, { method: "POST" });
+            state.devices = data.devices;
+            state.requests = data.requests;
+            state.techChecks = { cleaned: false, works: false };
+            state.notice = { tone: "success", title: "Moved to To clean", body: data.message };
+          });
+          return;
+        }
+        if (action === "CALIBRATE") {
+          await runAction(async () => {
+            const data = await api(`/api/devices/${encodeURIComponent(id)}/calibrate`, { method: "POST" });
+            state.devices = data.devices;
+            state.requests = data.requests;
+            state.notice = { tone: "success", title: "Calibration recorded", body: data.message };
+          });
+          return;
+        }
+        if (action === "MARK_READY") {
+          await runAction(async () => {
+            const data = await api(`/api/devices/${encodeURIComponent(id)}/ready`, {
+              method: "POST",
+              body: JSON.stringify({ cleaned: state.techChecks.cleaned, works: state.techChecks.works })
+            });
+            state.devices = data.devices;
+            state.requests = data.requests;
+            state.techChecks = { cleaned: false, works: false };
+            state.screen = "queue";
+            state.notice = { tone: "success", title: `${id} is Ready`, body: data.message };
+          });
+        }
+      });
+
+      mainEl.addEventListener("change", (e) => {
+        const key = e.target?.getAttribute?.("data-check");
+        if (key === "cleaned" || key === "works") {
+          state.techChecks[key] = Boolean(e.target.checked);
+          render();
+        }
+      });
+
+      async function boot() {
+        try {
+          const data = await api("/api/auth/me");
+          state.user = data.user;
+          state.screen = state.user.role === "tech" ? "queue" : "find";
+          await loadState();
+          connectEvents();
+        } catch {
+          state.user = null;
+        } finally {
+          state.authChecked = true;
+          render();
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

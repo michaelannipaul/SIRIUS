@@ -13,8 +13,9 @@ if (!connectionString) {
 const isLocal =
   connectionString.includes("localhost") || connectionString.includes("127.0.0.1");
 
-// Fallback DNS resolver for Wi-Fi/ISP routers that refuse Neon DNS lookups
-if (!isLocal) {
+// Fallback DNS resolver ONLY for local Windows Wi-Fi routers that refuse Neon DNS lookups
+// Never override DNS on Render/cloud hosting where native DNS is fast and reliable
+if (!isLocal && !process.env.RENDER) {
   const origLookup = dns.lookup.bind(dns);
   const publicResolver = new dns.Resolver();
   publicResolver.setServers(["8.8.8.8", "1.1.1.1"]);

@@ -107,19 +107,31 @@ async function fetchSnapshot(clientOrPool) {
   };
 }
 
-// ---------- Real-time SSE ----------
+// ---------- Real-time SSE (safe against dropped sockets) ----------
 const sseClients = new Set();
+
+function safeWrite(res, chunk) {
+  if (!res || res.writableEnded || res.destroyed) {
+    sseClients.delete(res);
+    return;
+  }
+  try {
+    res.write(chunk);
+  } catch {
+    sseClients.delete(res);
+  }
+}
 
 function broadcast(eventName, payload) {
   const data = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
   for (const res of sseClients) {
-    res.write(data);
+    safeWrite(res, data);
   }
 }
 
 setInterval(() => {
   for (const res of sseClients) {
-    res.write(": ping\n\n");
+    safeWrite(res, ": ping\n\n");
   }
 }, 25000);
 
@@ -127,21 +139,27 @@ app.get("/api/events", requireAuth, (req, res) => {
   res.setHeader("Content-Type", "text/event-stream");
   res.setHeader("Cache-Control", "no-cache");
   res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
   res.flushHeaders?.();
-  res.write(`event: connected\ndata: {"ok":true}\n\n`);
   sseClients.add(res);
-  req.on("close", () => {
-    sseClients.delete(res);
-  });
+  safeWrite(res, `event: connected\ndata: {"ok":true}\n\n`);
+  const cleanup = () => sseClients.delete(res);
+  req.on("close", cleanup);
+  res.on("close", cleanup);
+  res.on("error", cleanup);
 });
 
 // ---------- Health ----------
+app.get("/api/ping", (_req, res) => {
+  res.json({ ok: true, uptime: Math.round(process.uptime()) });
+});
+
 app.get("/api/health", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
     res.json({ ok: true, db: "connected" });
   } catch (err) {
-    res.status(500).json({ ok: false, error: err.message });
+    res.status(503).json({ ok: false, error: err.message });
   }
 });
 
@@ -575,6 +593,18 @@ app.get("*", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
-app.listen(PORT, () => {
-  console.log(`[ReadyBay] Full-stack server running at http://localhost:${PORT}`);
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log(`[ReadyBay] Full-stack server running on 0.0.0.0:${PORT}`);
+});
+
+// Match Render/Cloudflare proxy keep-alive settings to prevent random 502s
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 120000;
+
+process.on("unhandledRejection", (err) => {
+  console.error("[ReadyBay] Unhandled rejection:", err && err.message ? err.message : err);
+});
+
+process.on("uncaughtException", (err) => {
+  console.error("[ReadyBay] Uncaught exception:", err && err.message ? err.message : err);
 });
